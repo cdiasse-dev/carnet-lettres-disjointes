@@ -16,7 +16,7 @@ function texte(t,{f='inter',sz=11,col=C.encre,x=M,w=CW,lh=sz*1.5}={}){for(const 
  if(LATIN.test(p)){doc.setFont(f,'normal');doc.setFontSize(sz);for(const l of doc.splitTextToSize(p.replace(/\u202f/g,'\u00a0'),w)){place(lh);doc.setFont(f,'normal');doc.setFontSize(sz);doc.setTextColor(col);doc.text(l,x,y+sz);y+=lh}}
  else{const rtl=/^[^A-Za-zÀ-ÿ]*[\u0600-\u06ff]/.test(p)&&!/[A-Za-zÀ-ÿ]/.test(p),h=Math.max(lh,sz*2.1);for(const l of lignes(p,f,sz,w-4)){place(h);image(l,f,sz,col,x,w,h,rtl);y+=h}}}}
 const titre=(t,sz=26)=>{place(sz*3);texte(t,{f:'gara',sz,col:C.bordeaux,lh:sz*1.2});y+=8},label=t=>{place(48);y+=10;texte(t,{f:'interb',sz:10,col:C.doux});y+=1},trait=()=>{doc.setDrawColor(C.trait);doc.setLineWidth(.8);doc.line(M,y,W-M,y)};
-const photo=u=>new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u}),[couv,bande]=await Promise.all([photo('pdf/couverture.jpg'),photo('pdf/bandeau.png')]);
+const photo=u=>new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u}),[couv,bande]=await Promise.all([photo('pdf/couverture.jpg'),photo('pdf/bandeau-large.png')]);
 // Couverture
 fond(C.nuit);if(couv)doc.addImage(couv,'JPEG',0,0,W,H,'couv','NONE');
 y=58;arabe('الٓمٓ',84,{col:C.or,al:'centre'});y=322;
@@ -25,20 +25,23 @@ doc.setTextColor(C.or);doc.setFontSize(21);doc.text('Mes notes de recherche',W/2
 if(nom){if(LATIN.test(nom)){doc.setTextColor('#ffffff');doc.setFont('inter','normal');doc.setFontSize(14);doc.text(doc.splitTextToSize(nom,CW)[0],W/2,y+66,{align:'center'})}else{y+=44;image(nom,'inter',14,'#ffffff',M,CW,34,false,'centre');y-=44}}
 doc.setTextColor(C.sable);doc.setFont('inter','normal');doc.setFontSize(10.5);
 doc.text(`${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}  ·  ${fiches.length} ${fiches.length>1?'sourates étudiées':'sourate étudiée'} sur 29`,W/2,y+(nom?88:62),{align:'center'});
-const cadre=(t,s)=>{const w=330,h=w*92/360,x=(W-w)/2;if(bande)doc.addImage(bande,'PNG',x,y,w,h,'bande','FAST');doc.setTextColor(C.bordeaux);doc.setFont('gara','normal');doc.setFontSize(25);doc.text(t,W/2,y+h*.5,{align:'center'});doc.setTextColor(C.doux);doc.setFont('inter','normal');doc.setFontSize(10);doc.text(s,W/2,y+h*.71,{align:'center'});y+=h};
+const cadre=(t,s)=>{const h=W*92/464;y=0;if(bande)doc.addImage(bande,'PNG',0,0,W,h,'bande','FAST');doc.setTextColor(C.bordeaux);doc.setFont('gara','normal');doc.setFontSize(32);doc.text(t,W/2,h*.51,{align:'center'});doc.setTextColor(C.doux);doc.setFont('inter','normal');doc.setFontSize(11);doc.text(s,W/2,h*.71,{align:'center'});y=h},
+separe=()=>{place(70);y+=18;const m=W/2;doc.setDrawColor(C.trait);doc.setLineWidth(.9);doc.line(M,y,m-20,y);doc.line(m+20,y,W-M,y);doc.setDrawColor(C.bordeaux);doc.setLineWidth(.8);doc.rect(m-5,y-5,10,10);const r=7.07;doc.lines([[r,r],[-r,r],[-r,-r],[r,-r]],m,y-r,[1,1],'S',true);doc.setFillColor(C.bordeaux);doc.circle(m,y,1.7,'F');y+=12};
 // Vue d'ensemble
 const rq=[['Ce qui revient le plus',reflexion.r1],['Points communs entre sourates aux mêmes lettres',reflexion.r2],['Ce que je retiens',reflexion.r3]].filter(a=>a[1]?.trim());
 if(groupes.length||rq.length||questions.length){page();
  if(groupes.length){titre('Comment le Coran est décrit',30);for(const [t,l] of groupes){place(50);texte(t,{f:'gara',sz:17,col:C.encre,lh:23});texte(l.join('  ·  '),{sz:10,col:C.doux});y+=8;trait();y+=8}y+=14}
  if(rq.length){titre('Ma réflexion',30);for(const [l,t] of rq){label(l);texte(t)}y+=22}
- if(questions.length){titre('Mes questions',30);for(const [l,t] of questions){label(l);texte(t)}}}
+ if(questions.length){titre('Mes questions en suspens',30);for(const [l,t] of questions){label(l);texte(t)}}}
 // Fiches
-fiches.forEach((s,i)=>{if(!i||y>H*.46)page();else y+=38;
- cadre(s.t,`Sourate ${s.n}  ·  ${s.c} versets`);y+=4;arabe(s.lettres,26,{col:'#a34f16',al:'centre'});
- if(s.adj?.trim()){label('Description du Coran');texte(s.adj,{f:'gara',sz:20,col:C.bordeaux,lh:26})}
+fiches.forEach((s,i)=>{page();
+ cadre(s.t,`Sourate ${s.n}  ·  ${s.c} versets`);y+=10;arabe(s.lettres,30,{col:C.bordeaux,al:'centre'});
+ if(s.adj?.trim()){label('Mot utilisé pour décrire le Coran');texte(s.adj,{f:'gara',sz:20,col:C.bordeaux,lh:26})}
  if(s.sens?.trim()){label('Sens et racine');texte(s.sens)}
- if(s.versets.length){label('Versets retenus');for(const v of s.versets){place(100);texte('Verset '+v.v,{f:'interb',sz:9.5,col:C.bordeaux});y+=10;arabe(v.ar,17);for(const [k,t] of v.tr){texte(t);texte(k,{sz:8.5,col:C.doux});y+=3}y+=7}}
- for(const [l,t] of [['Autres versets repérés',s.autres],['De quoi parle la sourate',s.theme],['Le lien avec cette description',s.lien],['Mes sources',s.src],['Ma question',s.q]])if(t?.trim()){label(l);texte(t)}
+ if(s.versets.length){label('Versets repérés');for(const v of s.versets){place(100);texte('Verset '+v.v,{f:'interb',sz:9.5,col:C.bordeaux});y+=10;arabe(v.ar,17);for(const [k,t] of v.tr){texte(t);texte(k,{sz:8.5,col:C.doux});y+=3}y+=7}}
+ const ecrit=a=>{for(const [l,t] of a)if(t?.trim()){label(l);texte(t)}};
+ ecrit([['Autres versets qui parlent du Coran',s.autres],['De quoi parle la sourate\u00a0?',s.theme],['Comment ce mot s’illustre dans la sourate',s.lien]]);
+ if(s.q?.trim()||s.src?.trim()){separe();ecrit([['Mes questions en suspens',s.q],['Mes sources',s.src]])}
 });
 y+=26;place(60);trait();y+=8;texte('Texte arabe : QuranEnc.com. '+trad+' Les appels de note [1] renvoient aux notes des traducteurs, lisibles dans le carnet en ligne. Document personnel d’élève, non officiel.',{sz:8.5,col:C.doux});
 const n=doc.getNumberOfPages();for(let i=2;i<=n;i++){doc.setPage(i);doc.setFont('inter','normal');doc.setFontSize(9);doc.setTextColor(C.doux);doc.text('Les lettres disjointes',M,H-34);doc.text(`${i} / ${n}`,W-M,H-34,{align:'right'})}
